@@ -8,7 +8,23 @@ import AppKit
 // MARK: NSView extension
 public extension NSView {
 
+	// MARK: Types
+	typealias ModifierFlagsChangedProc = (_ event :NSEvent) -> Void
+
 	// MARK: Properties
+	static	private	var	modifierFlagsChangedProcKey :Void?
+
+	@objc	var	modifierFlagsChangedProc :ModifierFlagsChangedProc? {
+					get { (objc_getAssociatedObject(self, &NSView.modifierFlagsChangedProcKey) as?
+							NSViewModifierFlagsChangedProcObject)?.modifierFlagsChangedProc }
+					set {
+						// Store.  Replacing or removing the object removes its event monitor.
+						objc_setAssociatedObject(self, &NSView.modifierFlagsChangedProcKey,
+								(newValue != nil) ? NSViewModifierFlagsChangedProcObject(self, newValue!) : nil,
+								.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+					}
+				}
+
 	@objc	var aktBackgroundColor :NSColor? {
 						get {
 							// Retrieve color
@@ -22,6 +38,51 @@ public extension NSView {
 							self.layer?.backgroundColor = newValue?.cgColor
 						}
 					}
+
+	// MARK: NSViewModifierFlagsChangedProcObject
+	@MainActor
+	@objc class NSViewModifierFlagsChangedProcObject : NSObject {
+
+		// MARK: Properties
+		unowned				let	view :NSView
+							let	modifierFlagsChangedProc :ModifierFlagsChangedProc
+
+		nonisolated(unsafe)	var	eventMonitor :Any?
+
+		// MARK: Lifecycle methods
+		//--------------------------------------------------------------------------------------------------------------
+		init(_ view :NSView, _ modifierFlagsChangedProc :@escaping ModifierFlagsChangedProc) {
+			// Store
+			self.view = view
+			self.modifierFlagsChangedProc = modifierFlagsChangedProc
+
+			// Do super
+			super.init()
+
+			// Install event monitor
+			self.eventMonitor =
+					NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [unowned self] event in
+						// Local event monitors are called on the main thread
+						MainActor.assumeIsolated() {
+							// Check if the pointer is within the view in the key window
+							if let window = self.view.window, window.isKeyWindow,
+									self.view.visibleRect.contains(
+											self.view.convert(window.mouseLocationOutsideOfEventStream, from: nil)) {
+								// Call proc
+								self.modifierFlagsChangedProc(event)
+							}
+						}
+
+						return event
+					}
+		}
+
+		//--------------------------------------------------------------------------------------------------------------
+		deinit {
+			// Remove event monitor
+			if let eventMonitor = self.eventMonitor { NSEvent.removeMonitor(eventMonitor) }
+		}
+	}
 
 	// MARK: Constraint methods
 	//------------------------------------------------------------------------------------------------------------------
