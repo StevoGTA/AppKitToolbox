@@ -64,10 +64,10 @@ public extension NSView {
 					NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [unowned self] event in
 						// Local event monitors are called on the main thread
 						MainActor.assumeIsolated() {
-							// Check if the pointer is within the view in the key window
+							// Check if the pointer is over this view in the key window
 							if let window = self.view.window, window.isKeyWindow,
-									self.view.visibleRect.contains(
-											self.view.convert(window.mouseLocationOutsideOfEventStream, from: nil)) {
+									let hitView = window.contentView?.hitTest(window.mouseLocationOutsideOfEventStream),
+									hitView.isDescendant(of: self.view) {
 								// Call proc
 								self.modifierFlagsChangedProc(event)
 							}
