@@ -4,43 +4,44 @@
 
 #import "NSMenu+C++.h"
 
-//----------------------------------------------------------------------------------------------------------------------
-// MARK: NSMenu extension
+#import <objc/runtime.h>
 
-@implementation NSMenu (Cpp)
+//----------------------------------------------------------------------------------------------------------------------
+// MARK: Local data
+
+static	void*	sProcTargetKey = &sProcTargetKey;
+
+//----------------------------------------------------------------------------------------------------------------------
+// MARK: - AKTMenuItemProcTarget
+
+@interface AKTMenuItemProcTarget : NSObject
+
+// MARK: Properties
+
+@property (nonatomic, strong)	void	(^proc)(NSMenuItem* menuItem);
+
+@end
+
+@implementation AKTMenuItemProcTarget
 
 // MARK: Instance methods
 
 //----------------------------------------------------------------------------------------------------------------------
-- (void) addItemWithString:(const CString&) string target:(NSObject*) target action:(SEL) action
-		tag:(NSInteger) tag representedObject:(NSObject*) representedObject
+- (void) callProc:(NSMenuItem*) menuItem
 {
-	// Setup
-	NSMenuItem*	menuItem =
-						[[NSMenuItem alloc] initWithTitle:(__bridge NSString*) string.getOSString() action:action
-								keyEquivalent:@""];
-	menuItem.target = target;
-	menuItem.tag = tag;
-	menuItem.representedObject = representedObject;
-
-	// Add item
-	[self addItem:menuItem];
+	// Call proc
+	self.proc(menuItem);
 }
+
+@end
 
 //----------------------------------------------------------------------------------------------------------------------
-- (void) addItemWithString:(const CString&) string target:(NSObject*) target action:(SEL) action
-		representedObject:(NSObject*) representedObject
-{
-	// Setup
-	NSMenuItem*	menuItem =
-						[[NSMenuItem alloc] initWithTitle:(__bridge NSString*) string.getOSString() action:action
-								keyEquivalent:@""];
-	menuItem.target = target;
-	menuItem.representedObject = representedObject;
+//----------------------------------------------------------------------------------------------------------------------
+// MARK: - NSMenu extension
 
-	// Add item
-	[self addItem:menuItem];
-}
+@implementation NSMenu (Cpp)
+
+// MARK: Instance methods
 
 //----------------------------------------------------------------------------------------------------------------------
 - (void) addItemWithString:(const CString&) string menu:(NSMenu*) menu
@@ -50,6 +51,25 @@
 						[[NSMenuItem alloc] initWithTitle:(__bridge NSString*) string.getOSString() action:nil
 								keyEquivalent:@""];
 	menuItem.submenu = menu;
+
+	// Add item
+	[self addItem:menuItem];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+- (void) addItemWithString:(const CString&) string proc:(void (^)(NSMenuItem* menuItem)) proc
+{
+	// Setup
+	AKTMenuItemProcTarget*	menuItemProcTarget = [[AKTMenuItemProcTarget alloc] init];
+	menuItemProcTarget.proc = proc;
+
+	NSMenuItem*	menuItem =
+						[[NSMenuItem alloc] initWithTitle:(__bridge NSString*) string.getOSString()
+								action:@selector(callProc:) keyEquivalent:@""];
+	menuItem.target = menuItemProcTarget;
+
+	// Store
+	objc_setAssociatedObject(menuItem, sProcTargetKey, menuItemProcTarget, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 
 	// Add item
 	[self addItem:menuItem];
