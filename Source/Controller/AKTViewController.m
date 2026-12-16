@@ -52,4 +52,10 @@
 	[self addNotificationObserverForName:name object:object queue:nil proc:proc];
 }
 
+//----------------------------------------------------------------------------------------------------------------------
+- (void) addNotificationObserverForName:(NSNotificationName) name proc:(void (^)(NSNotification* notification)) proc
+{
+	[self addNotificationObserverForName:name object:nil queue:nil proc:proc];
+}
+
 @end

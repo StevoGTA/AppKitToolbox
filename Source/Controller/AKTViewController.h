@@ -18,6 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
 		queue:(nullable NSOperationQueue*) queue proc:(void (^)(NSNotification* notification)) proc;
 - (void) addNotificationObserverForName:(NSNotificationName) name object:(nullable id) object
 		proc:(void (^)(NSNotification* notification)) proc;
+- (void) addNotificationObserverForName:(NSNotificationName) name proc:(void (^)(NSNotification* notification)) proc;
 
 @end
 
