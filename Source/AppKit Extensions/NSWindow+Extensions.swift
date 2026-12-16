@@ -10,6 +10,16 @@ public extension NSWindow {
 
 	// MARK: Instance methods
 	//------------------------------------------------------------------------------------------------------------------
+	@objc func abortEditing() {
+		// Check if text is being edited
+		if let textView = self.firstResponder as? NSTextView, textView.isFieldEditor,
+				let control = textView.delegate as? NSControl {
+			// Abort
+			control.abortEditing()
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------------------------
 	@objc(presentAlert:completionHandlerWithSuppression:)
 	func present(_ alert :NSAlert,
 			completionProc :@escaping (_ modalResponse :NSApplication.ModalResponse, _ doNotShowAgain :Bool) -> Void) {
