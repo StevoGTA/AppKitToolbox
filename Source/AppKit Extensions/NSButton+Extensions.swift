@@ -25,4 +25,15 @@ public extension NSButton {
 		self.actionProc =
 				{ $0.menu?.popUp(positioning: $0.menu?.items.first, at: NSEvent.mouseLocation, in: nil) }
 	}
+
+	// MARK: Class methods
+	//------------------------------------------------------------------------------------------------------------------
+	@objc(checkboxWithTitle:actionProc:)
+	static func checkbox(withTitle title :String, actionProc :@escaping (_ button :NSButton) -> Void) -> NSButton {
+		// Setup
+		let	button = NSButton(checkboxWithTitle: title, target: nil, action: nil)
+		button.actionProc = { actionProc($0 as! NSButton) }
+
+		return button
+	}
 }

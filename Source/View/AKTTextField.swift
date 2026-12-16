@@ -23,8 +23,6 @@ public class AKTTextField : NSTextField {
 
 	@objc	public	var	didCancelEditingProc :(_ textField :AKTTextField) -> Void = { _ in}
 
-			private	var	isCancellingOperation = false
-
 	// MARK: NSView methods
 	//------------------------------------------------------------------------------------------------------------------
 	override public func draw(_ dirtyRect :NSRect) {
@@ -90,7 +88,7 @@ public class AKTTextField : NSTextField {
 							NSTextMovement.other.rawValue)!
 
 		// Check if cancelled
-		if self.isCancellingOperation || (textMovement == .cancel) {
+		if textMovement == .cancel {
 			// Cancelled
 			self.didCancelEditingProc(self)
 		} else {
@@ -101,13 +99,13 @@ public class AKTTextField : NSTextField {
 
 	//------------------------------------------------------------------------------------------------------------------
 	override public func cancelOperation(_ sender :Any?) {
-		// Cancel operation
-		self.isCancellingOperation = true
+		// Drop the text being typed
+		self.abortEditing()
 
 		// Make something else the first responder
 		self.window?.makeFirstResponder(nil)
 
-		// All done
-		self.isCancellingOperation = false
+		// Call proc
+		self.didCancelEditingProc(self)
 	}
 }
