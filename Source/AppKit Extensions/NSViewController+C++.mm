@@ -75,6 +75,27 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 //----------------------------------------------------------------------------------------------------------------------
 - (void) performWithResultProgressViewController:(AKTProgressViewController*) progressViewController
 		progress:(const I<CProgress>&) progress
+		shouldPresentProc:
+				(BOOL (^)(UniversalTimeInterval elapsedTimeInterval, const OV<Float32>& progressValue))
+						shouldPresentProc
+		proc:
+				(void* _Nullable (^)(__unsafe_unretained NSViewController* viewController,
+						const I<CProgress>& progress)) proc
+		cancelProc:(void (^)(__unsafe_unretained NSViewController* viewController)) cancelProc
+		completionProc:
+				(void (^)(__unsafe_unretained NSViewController* viewController, void* result, BOOL wasCancelled))
+						completionProc
+{
+	// Perform
+	[self performWithResultProgressViewController:progressViewController progress:progress
+			shouldPresentProc:shouldPresentProc
+			procDispatchQueue:dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0) proc:proc
+			cancelProc:cancelProc completionProc:completionProc];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+- (void) performWithResultProgressViewController:(AKTProgressViewController*) progressViewController
+		progress:(const I<CProgress>&) progress
 		proc:
 				(void* _Nullable (^)(__unsafe_unretained NSViewController* viewController,
 						const I<CProgress>& progress)) proc
@@ -85,6 +106,7 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 {
 	// Perform
 	[self performWithResultProgressViewController:progressViewController progress:progress
+			shouldPresentProc:^BOOL(UniversalTimeInterval, const OV<Float32>&){ return YES; }
 			procDispatchQueue:dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0) proc:proc
 			cancelProc:cancelProc completionProc:completionProc];
 }
@@ -99,6 +121,7 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 {
 	// Perform
 	[self performWithResultProgressViewController:progressViewController progress:progress
+			shouldPresentProc:^BOOL(UniversalTimeInterval, const OV<Float32>&){ return YES; }
 			procDispatchQueue:dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0)
 			proc:^void*(NSViewController* viewController, const I<CProgress>& progress_){
 				// Call proc
@@ -121,6 +144,7 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 {
 	// Perform
 	[self performWithResultProgressViewController:progressViewController progress:progress
+			shouldPresentProc:^BOOL(UniversalTimeInterval, const OV<Float32>&){ return YES; }
 			procDispatchQueue:dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0)
 			proc:^void*(NSViewController* viewController, const I<CProgress>& progress_){
 				// Call proc
@@ -204,7 +228,11 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 
 //----------------------------------------------------------------------------------------------------------------------
 - (void) performWithResultProgressViewController:(AKTProgressViewController*) progressViewController
-		progress:(const I<CProgress>&) progress procDispatchQueue:(dispatch_queue_t) procDispatchQueue
+		progress:(const I<CProgress>&) progress
+		shouldPresentProc:
+				(BOOL (^)(UniversalTimeInterval elapsedTimeInterval, const OV<Float32>& progressValue))
+						shouldPresentProc
+		procDispatchQueue:(dispatch_queue_t) procDispatchQueue
 		proc:
 				(void* _Nullable (^)(__unsafe_unretained NSViewController* viewController,
 							const I<CProgress>& progress)) proc
@@ -227,19 +255,18 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 	// Update UI for the progress as it starts
 	progressViewController.progressUpdateInfo.notify(*progress);
 
-	// Present as sheet
-	[self presentViewControllerAsSheet:progressViewController];
-
 	// Perform on proc dispatch queue
-	__block	I<CProgress>	progressUse(progress);
+	__block	I<CProgress>			progressUse(progress);
+			dispatch_semaphore_t	finishedSemaphore = dispatch_semaphore_create(0);
 	dispatch_async(procDispatchQueue, ^{
 		// Call proc
 		void*	result = proc(unsafeUnretainedSelf, progressUse);
+		dispatch_semaphore_signal(finishedSemaphore);
 
 		// Jump to main queue
 		dispatch_async(dispatch_get_main_queue(), ^{
-			// Check if still presented.  It may have been previously dismissed and then not presented again.
-			if (unsafeUnretainedSelf.presentedViewControllers.count > 0)
+			// Check if presented
+			if (progressViewController.presentingViewController != nil)
 				// Dismiss
 				[unsafeUnretainedSelf dismissViewController:progressViewController];
 
@@ -247,6 +274,22 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 			completionProc(unsafeUnretainedSelf, result, isCancelled);
 		});
 	});
+
+	// Wait for the proc to finish, checking periodically if should present
+	UniversalTime	startTime = SUniversalTime::getCurrent();
+	while (true) {
+		// Check if should present
+		if (shouldPresentProc(SUniversalTime::getCurrent() - startTime, progress->getValue())) {
+			// Present as sheet
+			[self presentViewControllerAsSheet:progressViewController];
+			break;
+		}
+
+		// Wait
+		if (dispatch_semaphore_wait(finishedSemaphore, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 60)) == 0)
+			// Finished
+			break;
+	}
 }
 
 @end

@@ -53,8 +53,8 @@ void sProc(const CProgress& progress, AKTProgressViewController* progressViewCon
 	NSString*	message = (__bridge NSString*) progress.getMessage().getOSString();
 
 	OV<Float32>	value = progress.getValue();
-	BOOL	isIndeterminate = !value.hasValue();
-	Float32	determinateValue = value.hasValue() ? value.getValue() : 0.0;
+	BOOL		isIndeterminate = !value.hasValue();
+	Float32		determinateValue = value.hasValue() ? value.getValue() : 0.0;
 
 	// Check thread
 	if (NSThread.currentThread == NSThread.mainThread)

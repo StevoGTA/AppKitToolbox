@@ -28,6 +28,18 @@ typedef	void	(^NSViewControllerNotificationProc)(const CString& notificationName
 
 - (void) performWithResultProgressViewController:(AKTProgressViewController*) progressViewController
 		progress:(const I<CProgress>&) progress
+		shouldPresentProc:
+				(BOOL (^)(UniversalTimeInterval elapsedTimeInterval, const OV<Float32>& progressValue))
+						shouldPresentProc
+		proc:
+				(void* _Nullable (^)(__unsafe_unretained NSViewController* viewController,
+						const I<CProgress>& progress)) proc
+		cancelProc:(void (^)(__unsafe_unretained NSViewController* viewController)) cancelProc
+		completionProc:
+				(void (^)(__unsafe_unretained NSViewController* viewController, void* result, BOOL wasCancelled))
+						completionProc;
+- (void) performWithResultProgressViewController:(AKTProgressViewController*) progressViewController
+		progress:(const I<CProgress>&) progress
 		proc:
 				(void* _Nullable (^)(__unsafe_unretained NSViewController* viewController,
 						const I<CProgress>& progress)) proc
