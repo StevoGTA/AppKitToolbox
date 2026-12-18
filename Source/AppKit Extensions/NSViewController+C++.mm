@@ -138,7 +138,7 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 		proc:(NSViewControllerNotificationProc) proc
 {
 	// Add notification observer
-	[self.notificationObservers
+	[self.cppNotificationCenterObservers
 			addObject:
 					[[NSViewControllerNotificationObserver alloc]
 							initWithNotificationCenter:notificationCenterAndName.getNotificationCenter()
@@ -152,7 +152,7 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 		proc:(NSViewControllerNotificationProc) proc
 {
 	// Add notification observer
-	[self.notificationObservers
+	[self.cppNotificationCenterObservers
 			addObject:
 					[[NSViewControllerNotificationObserver alloc] initWithNotificationCenter:notificationCenter
 							notificationName:notificationName sender:OR<const CNotificationCenter::Sender>(sender)
@@ -164,7 +164,7 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 		notificationName:(const CString&) notificationName proc:(NSViewControllerNotificationProc) proc
 {
 	// Add notification observer
-	[self.notificationObservers
+	[self.cppNotificationCenterObservers
 			addObject:
 					[[NSViewControllerNotificationObserver alloc] initWithNotificationCenter:notificationCenter
 							notificationName:notificationName sender:OR<const CNotificationCenter::Sender>()
@@ -175,31 +175,31 @@ static	void	sHandleNotification(const CString& notificationName, const OR<CNotif
 - (void) unregisterNotificationObservers
 {
 	// Remove notification observers.  Each unregisters as it is released.
-	[self.notificationObservers removeAllObjects];
+	[self.cppNotificationCenterObservers removeAllObjects];
 }
 
 
 // MARK: Private methods
 
 //----------------------------------------------------------------------------------------------------------------------
-- (NSMutableArray<NSViewControllerNotificationObserver*>*) notificationObservers
+- (NSMutableArray<NSViewControllerNotificationObserver*>*) cppNotificationCenterObservers
 //----------------------------------------------------------------------------------------------------------------------
 {
 	// Setup
 	static	const	void*	sKey = &sKey;
 
 	// Get or create notification observers
-	NSMutableArray<NSViewControllerNotificationObserver*>*	notificationObservers =
+	NSMutableArray<NSViewControllerNotificationObserver*>*	cppNotificationCenterObservers =
 																	objc_getAssociatedObject(self, sKey);
-	if (notificationObservers == nil) {
+	if (cppNotificationCenterObservers == nil) {
 		// Create
-		notificationObservers = [NSMutableArray array];
+		cppNotificationCenterObservers = [NSMutableArray array];
 
 		// Associate
-		objc_setAssociatedObject(self, sKey, notificationObservers, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+		objc_setAssociatedObject(self, sKey, cppNotificationCenterObservers, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 	}
 
-	return notificationObservers;
+	return cppNotificationCenterObservers;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
