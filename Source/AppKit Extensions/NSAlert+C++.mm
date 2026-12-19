@@ -22,6 +22,13 @@
 }
 
 //----------------------------------------------------------------------------------------------------------------------
++ (instancetype) informationalWithMessage:(NSString*) message error:(const SError&) error
+{
+	return [NSAlert informationalWithMessage:message
+			information:(__bridge NSString*) error.getLocalizedDescription().getOSString()];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
 + (instancetype) informationalWithMessage:(const CString&) message accessoryView:(NSView*) accessoryView
 		confirmButtonTitle:(const CString&) confirmButtonTitle cancelButtonTitle:(const CString&) cancelButtonTitle
 {
@@ -51,6 +58,13 @@
 {
 	return [NSAlert warningWithMessage:message
 			information:(__bridge NSString*) error.getLocalizedDescription().getOSString() buttonTitles:@[buttonTitle]];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
++ (instancetype) warningWithMessage:(NSString*) message error:(const SError&) error
+{
+	return [NSAlert warningWithMessage:message
+			information:(__bridge NSString*) error.getLocalizedDescription().getOSString()];
 }
 
 //----------------------------------------------------------------------------------------------------------------------

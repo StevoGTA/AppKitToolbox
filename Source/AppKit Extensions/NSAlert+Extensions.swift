@@ -58,6 +58,12 @@ extension NSAlert {
 	}
 
 	//------------------------------------------------------------------------------------------------------------------
+	@objc static func informational(message :String, information :String) -> NSAlert {
+		// Return NSAlert
+		return NSAlert(style: .informational, message: message, information: information)
+	}
+
+	//------------------------------------------------------------------------------------------------------------------
 	@objc static func informationalWithSuppressionButton(message :String, information :String, buttonTitles :[String])
 			-> NSAlert {
 		// Return NSAlert
@@ -79,6 +85,25 @@ extension NSAlert {
 		// Return NSAlert
 		return NSAlert(style: .informational, messageKey: messageKey, informationKey: informationKey,
 				buttonTitleKeys: buttonTitleKeys, localizationTable: localizationTable)
+	}
+
+	//------------------------------------------------------------------------------------------------------------------
+	@objc static func informational(messageKey :String, information :String, buttonTitleKeys :[String],
+			localizationTable :String) -> NSAlert {
+		// Return NSAlert
+		return NSAlert(style: .informational,
+				message: Bundle.main.localizedString(forKey: messageKey, table: localizationTable),
+				information: information,
+				buttonTitles:
+						buttonTitleKeys.map({ Bundle.main.localizedString(forKey: $0, table: localizationTable) }))
+	}
+
+	//------------------------------------------------------------------------------------------------------------------
+	@objc static func informational(messageKey :String, informationKey :String, localizationTable :String) ->
+			NSAlert {
+		// Return NSAlert
+		return NSAlert(style: .informational, messageKey: messageKey, informationKey: informationKey,
+				localizationTable: localizationTable)
 	}
 
 	//------------------------------------------------------------------------------------------------------------------
@@ -105,6 +130,12 @@ extension NSAlert {
 	}
 
 	//------------------------------------------------------------------------------------------------------------------
+	@objc static func warning(message :String, information :String) -> NSAlert {
+		// Return NSAlert
+		return NSAlert(style: .warning, message: message, information: information)
+	}
+
+	//------------------------------------------------------------------------------------------------------------------
 	@objc static func warningWithSuppressionButton(message :String, information :String, buttonTitles :[String]) ->
 			NSAlert {
 		// Return NSAlert
@@ -118,6 +149,24 @@ extension NSAlert {
 		// Return NSAlert
 		return NSAlert(style: .warning, messageKey: messageKey, informationKey: informationKey,
 				buttonTitleKeys: buttonTitleKeys, localizationTable: localizationTable)
+	}
+
+	//------------------------------------------------------------------------------------------------------------------
+	@objc static func warning(messageKey :String, information :String, buttonTitleKeys :[String],
+			localizationTable :String) -> NSAlert {
+		// Return NSAlert
+		return NSAlert(style: .warning,
+				message: Bundle.main.localizedString(forKey: messageKey, table: localizationTable),
+				information: information,
+				buttonTitles:
+						buttonTitleKeys.map({ Bundle.main.localizedString(forKey: $0, table: localizationTable) }))
+	}
+
+	//------------------------------------------------------------------------------------------------------------------
+	@objc static func warning(messageKey :String, informationKey :String, localizationTable :String) -> NSAlert {
+		// Return NSAlert
+		return NSAlert(style: .warning, messageKey: messageKey, informationKey: informationKey,
+				localizationTable: localizationTable)
 	}
 
 	//------------------------------------------------------------------------------------------------------------------
